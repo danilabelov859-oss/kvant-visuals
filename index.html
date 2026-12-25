@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KVANT VISUALS — Minecraft Визуалы</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0b0b10;
+            --card-border: #1e1e28;
+            --accent: #a855f7;
+            --accent-hover: #9333ea;
+            --green: #22c55e;
+            --yellow: #facc15;
+            --red: #f87171;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            min-height: 100vh;
+        }
+        body {
+            background: radial-gradient(circle at top, #190a2b 0%, #000000 45%);
+        }
+
+        /* Верхняя панель (отделы сверху) */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(5, 5, 10, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--card-border);
+        }
+        .topbar-inner {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--accent);
+            cursor: pointer;
+            user-select: none;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--muted);
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .nav-btn:hover {
+            color: #fff;
+            border-color: var(--card-border);
+        }
+        .nav-btn.active {
+            color: #fff;
+            background: rgba(168, 85, 247, 0.18);
+            border-color: var(--accent);
+        }
+        .nav-btn.admin-tab {
+            display: none;
+            color: var(--green);
+        }
+        .nav-btn.admin-tab.visible {
+            display: inline-block;
+        }
+
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mini-user {
+            font-size: 13px;
+            color: var(--green);
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            padding: 6px 10px;
+            border-radius: 999px;
+            display: none;
+        }
+        .mini-user.visible { display: inline-block; }
+
+        /* Контейнер и секции */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 16px 70px;
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            margin: 10px 0 36px;
+        }
+        .hero h1 {
+            font-size: clamp(32px, 6vw, 52px);
+            margin: 0 0 10px;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+        .card h2 {
+            margin-top: 0;
+            color: var(--accent);
+            font-size: 20px;
+        }
+
+        .features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .features li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 15px;
+        }
+        .features li:last-child { border-bottom: none; }
+        .features li::before {
+            content: "✔";
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        /* Цены */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+        .price-card {
+            background: #07070b;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .price-card.popular {
+            border-color: var(--accent);
+            box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
+        }
+        .pop-tag {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .plan-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .old-price {
+            text-decoration: line-through;
+            color: var(--muted);
+            font-size: 15px;
+            min-height: 20px;
+        }
+        .current-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--yellow);
+            margin: 6px 0 18px;
+        }
+
+        /* Кнопки и поля */
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+            font-size: 14px;
+            text-align: center;
+        }
+        .btn:hover { background: var(--accent-hover); }
+        .btn-green { background: var(--green); color: #000; }
+        .btn-green:hover { background: #16a34a; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text);
+        }
+        .btn-outline:hover { border-color: var(--accent); }
+        .btn-full { width: 100%; }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            flex: 1;
+            min-width: 180px;
+            background: #000;
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .msg {
+            margin-top: 10px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+        .msg-ok { color: var(--green); }
+        .msg-err { color: var(--red); }
+
+        /* Личный кабинет */
+        .sub-badge {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid var(--card-border);
+            background: #07070b;
+            margin-bottom: 16px;
+        }
+        .sub-active {
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .auth-tab.active {
+            background: rgba(168, 85, 247, 0.18);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .hidden { display: none !important; }
+
+        /* Админка */
+        .code-list {
+            margin-top: 12px;
+            background: #000;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 13px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .code-item {
+            padding: 7px 0;
+            border-bottom: 1px dashed #222;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .code-item:last-child { border-bottom: none; }
+
+        .divider {
+            height: 1px;
+            background: var(--card-border);
+            margin: 22px 0;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ВЕРХНИЕ ОТДЕЛЫ -->
+<div class="topbar">
+    <div class="topbar-inner">
+        <div class="logo" onclick="showSection('home')">KVANT VISUALS</div>
+
+        <div class="nav-tabs">
+            <button class="nav-btn active" id="tab-home" onclick="showSection('home')">Главная</button>
+            <button class="nav-btn" id="tab-pricing" onclick="showSection('pricing')">Тарифы и цены</button>
+            <button class="nav-btn" id="tab-account" onclick="showSection('account')">Личный кабинет</button>
+            <button class="nav-btn admin-tab" id="tab-admin" onclick="showSection('admin')">Админ-панель</button>
+        </div>
+
+        <div class="top-user">
+            <div class="mini-user" id="miniUserBadge"></div>
+            <button class="btn btn-outline" id="topAuthBtn" onclick="showSection('account')">Войти</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- ================= ГЛАВНАЯ ================= -->
+    <section id="section-home" class="section active">
+        <div class="hero">
+            <h1>KVANT VISUALS</h1>
+            <p>Визуалы для Minecraft — чисто, красиво, без лагов</p>
+        </div>
+
+        <div class="card">
+            <h2>Что вы получаете при покупке</h2>
+            <ul class="features">
+                <li>Косметические PvP-визуалы: анимации взмаха, отображение здоровья и позиций</li>
+                <li>Улучшенные текстуры и ресурспаки: реалистичные или стилизованные блоки, мобы, оружие</li>
+                <li>Шейдеры с динамичным освещением, объёмными облаками и мягкими тенями</li>
+                <li>Настройка под ваш стиль: яркие, тёмные, минималистичные или фэнтези-варианты</li>
+                <li>Совместимость с актуальными версиями Minecraft и популярными клиентами</li>
+                <li>Быстрая выдача: файлы приходят в чате заказа FunPay сразу после оплаты</li>
+            </ul>
+        </div>
+
+        <div class="card" style="text-align:center;">
+            <h2>Готовы прокачать визуал?</h2>
+            <p style="color:var(--muted);margin-top:0;">Выберите тариф и получите доступ уже сегодня.</p>
+            <button class="btn" onclick="showSection('pricing')">Перейти к тарифам</button>
+        </div>
+    </section>
+
+    <!-- ================= ТАРИФЫ ================= -->
+    <section id="section-pricing" class="section">
+        <div class="card">
+            <h2>Тарифы и цены</h2>
+            <p style="color:var(--muted);font-size:14px;margin-top:0;">
+                Введите промокод, чтобы получить скидку. Оплата проходит на FunPay.
+            </p>
+
+            <div class="input-row">
+                <input type="text" id="promoInput" placeholder="Промокод (например, KVANT10)">
+                <button class="btn" onclick="applyPromo()">Применить</button>
+                <button class="btn btn-outline" onclick="clearPromo()">Сбросить</button>
+            </div>
+            <div id="promoMsg" class="msg"></div>
+
+            <div class="pricing-grid">
+                <div class="price-card">
+                    <div>
+                        <div class="plan-name">1 месяц</div>
+                        <div class="old-price" id="old-1m"></div>
+                        <div class="current-price" id="price-1m">200 ₽</div>
+                    </div>
+                    <a class="btn btn-full" href="https://funpay.com/users/12309596/" target="_blank">Купить на FunPay</a>
+                </div>
+
+                <div class="price-card popular">
+                    <div class="pop-tag">Популярный</div>
+                    <div>
+                        <div class="plan-name">3 месяца</div>
+                        <div class="old-price" id="old-3m"></div>
+                        <div class="current-price" id="price-3m">400 ₽</div>
+                    </div>
+                    <a class="btn btn-full" href="https://funpay.com/users/12309596/" target="_blank">Купить на FunPay</a>
+                </div>
+
+                <div class="price-card">
+                    <div>
+                        <div class="plan-name">Навсегда</div>
+                        <div class="old-price" id="old-life"></div>
+                        <div class="current-price" id="price-life">600 ₽</div>
+                    </div>
+                    <a class="btn btn-full" href="https://funpay.com/users/12309596/" target="_blank">Купить на FunPay</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ЛИЧНЫЙ КАБИНЕТ ================= -->
+    <section id="section-account" class="section">
+
+        <!-- Если не вошли: формы входа/регистрации -->
+        <div id="authBlock" class="card">
+            <h2>Личный кабинет</h2>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Вход</button>
+                <button class="auth-tab" id="authTabRegister" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+
+            <!-- Форма входа -->
+            <div id="loginForm">
+                <div class="input-row">
+                    <input type="text" id="loginNick" placeholder="Ваш никнейм" autocomplete="off">
+                    <input type="password" id="loginPass" placeholder="Ваш пароль">
+                </div>
+                <div class="input-row">
+                    <button class="btn btn-green" onclick="loginUser()">Войти</button>
+                </div>
+                <div id="loginMsg" class="msg"></div>
+            </div>
+
+            <!-- Форма регистрации -->
+            <div id="registerForm" class="hidden">
+                <div class="input-row">
+                    <input type="text" id="regNick" placeholder="Придумайте никнейм (от 3 символов)" autocomplete="off">
+                </div>
+                <div class="input-row">
+                    <input type="password" id="regPass" placeholder="Придумайте пароль (от 4 символов)">
+                    <input type="password" id="regPass2" placeholder="Повторите пароль">
+                </div>
+                <div class="input-row">
+                    <button class="btn btn-green" onclick="registerUser()">Создать аккаунт</button>
+                </div>
+                <div id="regMsg" class="msg"></div>
+            </div>
+        </div>
+
+        <!-- Если вошли: профиль и активация -->
+        <div id="profileBlock" class="hidden">
+            <div class="card">
+                <h2>Профиль</h2>
+                <p style="margin-top:0;">Вы вошли как: <b id="profileNick" style="color:var(--accent);"></b></p>
+                <div id="subscriptionBadge" class="sub-badge">Подписка не активна</div>
+                <div>
+                    <button class="btn btn-outline" onclick="logoutUser()">Выйти из аккаунта</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Активация подписки</h2>
+                <p style="color:var(--muted);font-size:14px;margin-top:0;">
+                    После покупки на FunPay введите одноразовый код подписки. Код работает только один раз.
+                </p>
+                <div class="input-row">
+                    <input type="text" id="subCodeInput" placeholder="Введите одноразовый код">
+                    <button class="btn btn-green" onclick="activateSubscription()">Активировать</button>
+                </div>
+                <div id="subMsg" class="msg"></div>
+            </div>
+        </div>
+
+        <!-- Вход для админа (доступен всегда внизу кабинета) -->
+        <div class="card" id="adminLoginCard">
+            <h2>Вход для администратора</h2>
+            <p style="color:var(--muted);font-size:14px;margin-top:0;">
+                Введите секретный код администратора, чтобы открыть полную панель управления.
+            </p>
+            <div class="input-row">
+                <input type="password" id="adminCodeInput" placeholder="Секретный код администратора">
+                <button class="btn btn-outline" onclick="loginAdmin()">Войти как админ</button>
+            </div>
+            <div id="adminMsg" class="msg"></div>
+        </div>
+    </section>
+
+    <!-- ================= АДМИН-ПАНЕЛЬ ================= -->
+    <section id="section-admin" class="section">
+        <div class="card">
+            <h2 style="color:var(--green);">Админ-панель (полные права)</h2>
+            <p style="color:var(--muted);font-size:14px;margin-top:0;">
+                Здесь вы можете создавать одноразовые коды подписки, добавлять промокоды и управлять пользователями.
+            </p>
+
+            <div class="divider"></div>
+
+            <h3>1. Создать одноразовый код подписки</h3>
+            <div class="input-row">
+                <select id="genPlan">
+                    <option value="1m">1 месяц (30 дней)</option>
+                    <option value="3m">3 месяца (90 дней)</option>
+                    <option value="life">Навсегда</option>
+                </select>
+                <button class="btn" onclick="adminGenerateCode()">Создать код</button>
+            </div>
+
+            <p style="font-size:13px;color:var(--muted);margin-top:14px;">
+                Сгенерированные коды (в этом браузере):
+            </p>
+            <div id="adminCodesList" class="code-list">Пока нет кодов</div>
+
+            <div class="divider"></div>
+
+            <h3>2. Добавить промокод</h3>
+            <div class="input-row">
+                <input type="text" id="newPromoName" placeholder="Название (например, SUMMER25)">
+                <input type="number" id="newPromoPercent" placeholder="Скидка % (1-90)" min="1" max="90">
+                <button class="btn" onclick="adminAddPromo()">Добавить</button>
+            </div>
+            <div id="adminPromoMsg" class="msg"></div>
+
+            <div class="divider"></div>
+
+            <h3>3. Выдать подписку пользователю вручную</h3>
+            <div class="input-row">
+                <input type="text" id="grantNickInput" placeholder="Никнейм пользователя">
+                <select id="grantPlanSelect">
+                    <option value="1m">1 месяц</option>
+                    <option value="3m">3 месяца</option>
+                    <option value="life">Навсегда</option>
+                </select>
+                <button class="btn btn-green" onclick="adminGrantToUser()">Выдать</button>
+            </div>
+            <div id="grantMsg" class="msg"></div>
+
+            <div class="divider"></div>
+
+            <h3>4. Сброс использованных кодов (для теста)</h3>
+            <button class="btn btn-outline" onclick="adminResetUsedCodes()">Сбросить все использованные коды</button>
+        </div>
+    </section>
+
+    <footer>
+        KVANT VISUALS © 2026 · Оплата проходит на FunPay
+    </footer>
+</div>
+
+<script>
+    /* =========================================================
+       ЗАШИФРОВАННЫЕ ВСТРОЕННЫЕ КОДЫ (XOR 7)
+       Расшифровываются при запуске и хэшируются.
+    ========================================================= */
+    function decodeXor(arr, key = 7) {
+        return arr.map(c => String.fromCharCode(c ^ key)).join("");
+    }
+
+    const BUILTIN_RAW = [
+        { arr: [76,81,70,73,83,42,54,74,42,53,55,53,49], plan: "1m", days: 30, label: "1 месяц" },          // KVANT-1M-2026
+        { arr: [76,81,70,73,83,42,52,74,42,53,55,53,49], plan: "3m", days: 90, label: "3 месяца" },        // KVANT-3M-2026
+        { arr: [76,81,70,73,83,42,75,78,65,66,42,53,55,53,49], plan: "life", days: 99999, label: "Навсегда" } // KVANT-LIFE-2026
+    ];
+
+    const ADMIN_CODE_RAW = decodeXor([76,81,70,73,83,42,70,67,74,78,73,42,48,48,48]); // KVANT-ADMIN-777
+    const BASE_PRICES = { "1m": 200, "3m": 400, "life": 600 };
+
+    /* Простой синхронный хэш (cyrb53) для одноразовых кодов */
+    function hashCode(str) {
+        str = str.trim().toUpperCase();
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < str.length; i++) {
+            const ch = str.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    /* Асинхронный SHA-256 для паролей */
+    async function sha256(text) {
+        const enc = new TextEncoder().encode(text);
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    /* =========================================================
+       СОСТОЯНИЕ И ХРАНИЛИЩЕ
+    ========================================================= */
+    let state = {
+        users: JSON.parse(localStorage.getItem("kv_users") || "{}"),
+        sessionNick: localStorage.getItem("kv_session") || null,
+        isAdmin: localStorage.getItem("kv_admin") === "1",
+        promos: JSON.parse(localStorage.getItem("kv_promos") || '{"KVANT10":10,"KVANT20":20,"FUNPAY15":15}'),
+        discount: Number(localStorage.getItem("kv_discount") || "0"),
+        usedCodes: JSON.parse(localStorage.getItem("kv_used_codes") || "{}"),
+        generatedCodes: JSON.parse(localStorage.getItem("kv_generated_codes") || "{}")
+    };
+
+    /* Регистрируем встроенные коды по их хэшам */
+    const BUILTIN_HASHES = {};
+    BUILTIN_RAW.forEach(item => {
+        const raw = decodeXor(item.arr);
+        BUILTIN_HASHES[hashCode(raw)] = { plan: item.plan, days: item.days, label: item.label, raw };
+    });
+
+    function saveState() {
+        localStorage.setItem("kv_users", JSON.stringify(state.users));
+        if (state.sessionNick) localStorage.setItem("kv_session", state.sessionNick);
+        else localStorage.removeItem("kv_session");
+        localStorage.setItem("kv_admin", state.isAdmin ? "1" : "0");
+        localStorage.setItem("kv_promos", JSON.stringify(state.promos));
+        localStorage.setItem("kv_discount", String(state.discount));
+        localStorage.setItem("kv_used_codes", JSON.stringify(state.usedCodes));
+        localStorage.setItem("kv_generated_codes", JSON.stringify(state.generatedCodes));
+    }
+
+    /* =========================================================
+       НАВИГАЦИЯ (ОТДЕЛЫ СВЕРХУ)
+    ========================================================= */
+    function showSection(name) {
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+
+        const target = document.getElementById("section-" + name);
+        const tab = document.getElementById("tab-" + name);
+        if (target) target.classList.add("active");
+        if (tab) tab.classList.add("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================
+       ПОЛЬЗОВАТЕЛИ (НИК + ПАРОЛЬ)
+    ========================================================= */
+    function switchAuthTab(tab) {
+        const loginForm = document.getElementById("loginForm");
+        const regForm = document.getElementById("registerForm");
+        const tabLogin = document.getElementById("authTabLogin");
+        const tabReg = document.getElementById("authTabRegister");
+
+        if (tab === "login") {
+            loginForm.classList.remove("hidden");
+            regForm.classList.add("hidden");
+            tabLogin.classList.add("active");
+            tabReg.classList.remove("active");
+        } else {
+            loginForm.classList.add("hidden");
+            regForm.classList.remove("hidden");
+            tabLogin.classList.remove("active");
+            tabReg.classList.add("active");
+        }
+    }
+
+    async function registerUser() {
+        const nick = document.getElementById("regNick").value.trim();
+        const pass = document.getElementById("regPass").value;
+        const pass2 = document.getElementById("regPass2").value;
+        const msg = document.getElementById("regMsg");
+        msg.className = "msg";
+        msg.textContent = "";
+
+        if (nick.length < 3) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Никнейм должен быть не короче 3 символов.";
+            return;
+        }
+        if (pass.length < 4) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Пароль должен быть не короче 4 символов.";
+            return;
+        }
+        if (pass !== pass2) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Пароли не совпадают.";
+            return;
+        }
+
+        const key = nick.toLowerCase();
+        if (state.users[key]) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Такой никнейм уже занят.";
+            return;
+        }
+
+        const passHash = await sha256(pass);
+        state.users[key] = {
+            nick: nick,
+            passHash: passHash,
+            createdAt: Date.now(),
+            subscription: null
+        };
+        state.sessionNick = key;
+        saveState();
+
+        document.getElementById("regNick").value = "";
+        document.getElementById("regPass").value = "";
+        document.getElementById("regPass2").value = "";
+        msg.classList.add("msg-ok");
+        msg.textContent = "Аккаунт создан! Вы вошли в личный кабинет.";
+
+        renderAuth();
+        renderAccount();
+        renderTopUser();
+    }
+
+    async function loginUser() {
+        const nick = document.getElementById("loginNick").value.trim();
+        const pass = document.getElementById("loginPass").value;
+        const msg = document.getElementById("loginMsg");
+        msg.className = "msg";
+        msg.textContent = "";
+
+        const key = nick.toLowerCase();
+        const user = state.users[key];
+        if (!user) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Аккаунт с таким никнеймом не найден.";
+            return;
+        }
+
+        const passHash = await sha256(pass);
+        if (user.passHash !== passHash) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Неверный пароль.";
+            return;
+        }
+
+        state.sessionNick = key;
+        saveState();
+
+        document.getElementById("loginNick").value = "";
+        document.getElementById("loginPass").value = "";
+        msg.classList.add("msg-ok");
+        msg.textContent = "Вы успешно вошли.";
+
+        renderAuth();
+        renderAccount();
+        renderTopUser();
+    }
+
+    function logoutUser() {
+        state.sessionNick = null;
+        saveState();
+        renderAuth();
+        renderAccount();
+        renderTopUser();
+    }
+
+    function getCurrentUser() {
+        if (!state.sessionNick) return null;
+        return state.users[state.sessionNick] || null;
+    }
+
+    function renderAuth() {
+        const user = getCurrentUser();
+        const authBlock = document.getElementById("authBlock");
+        const profileBlock = document.getElementById("profileBlock");
+
+        if (user) {
+            authBlock.classList.add("hidden");
+            profileBlock.classList.remove("hidden");
+        } else {
+            authBlock.classList.remove("hidden");
+            profileBlock.classList.add("hidden");
+        }
+    }
+
+    function renderTopUser() {
+        const user = getCurrentUser();
+        const badge = document.getElementById("miniUserBadge");
+        const topBtn = document.getElementById("topAuthBtn");
+        const adminTab = document.getElementById("tab-admin");
+
+        if (user) {
+            badge.textContent = "👤 " + user.nick;
+            badge.classList.add("visible");
+            topBtn.textContent = "Кабинет";
+        } else {
+            badge.classList.remove("visible");
+            topBtn.textContent = "Войти";
+        }
+
+        if (state.isAdmin) {
+            adminTab.classList.add("visible");
+        } else {
+            adminTab.classList.remove("visible");
+        }
+    }
+
+    /* =========================================================
+       ЛИЧНЫЙ КАБИНЕТ И ПОДПИСКА
+    ========================================================= */
+    function renderAccount() {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        document.getElementById("profileNick").textContent = user.nick;
+
+        const badge = document.getElementById("subscriptionBadge");
+        const sub = user.subscription;
+
+        if (!sub) {
+            badge.textContent = "Подписка не активна";
+            badge.className = "sub-badge";
+        } else if (sub.until === "forever") {
+            badge.textContent = "Подписка активна: НАВСЕГДА ⭐";
+            badge.className = "sub-badge sub-active";
+        } else if (Date.now() < sub.until) {
+            const date = new Date(sub.until).toLocaleDateString("ru-RU");
+            badge.textContent = `Подписка активна (${sub.label}) до ${date}`;
+            badge.className = "sub-badge sub-active";
+        } else {
+            badge.textContent = "Срок подписки истёк";
+            badge.className = "sub-badge";
+        }
+    }
+
+    function activateSubscription() {
+        const msg = document.getElementById("subMsg");
+        msg.className = "msg";
+        msg.textContent = "";
+
+        const user = getCurrentUser();
+        if (!user) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Сначала войдите в аккаунт.";
+            return;
+        }
+
+        const raw = document.getElementById("subCodeInput").value.trim();
+        if (!raw) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Введите код.";
+            return;
+        }
+
+        const h = hashCode(raw);
+
+        if (state.usedCodes[h]) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Этот одноразовый код уже использован.";
+            return;
+        }
+
+        const info = BUILTIN_HASHES[h] || state.generatedCodes[h];
+        if (!info) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Неверный код. Случайные комбинации не принимаются.";
+            return;
+        }
+
+        // Помечаем код использованным
+        state.usedCodes[h] = {
+            usedBy: user.nick,
+            usedAt: Date.now(),
+            label: info.label
+        };
+
+        // Выдаём подписку
+        if (info.plan === "life") {
+            user.subscription = { plan: "life", label: "Навсегда", until: "forever" };
+        } else {
+            const now = Date.now();
+            let baseTime = now;
+            if (user.subscription && user.subscription.until !== "forever" && user.subscription.until > now) {
+                baseTime = user.subscription.until; // продлеваем, если уже активна
+            }
+            user.subscription = {
+                plan: info.plan,
+                label: info.label,
+                until: baseTime + info.days * 86400000
+            };
+        }
+
+        saveState();
+        document.getElementById("subCodeInput").value = "";
+        msg.classList.add("msg-ok");
+        msg.textContent = `Код активирован! Подписка: ${info.label}`;
+
+        renderAccount();
+        renderAdminCodes();
+    }
+
+    /* =========================================================
+       ПРОМОКОДЫ И ЦЕНЫ
+    ========================================================= */
+    function applyPromo() {
+        const msg = document.getElementById("promoMsg");
+        msg.className = "msg";
+        msg.textContent = "";
+
+        const code = document.getElementById("promoInput").value.trim().toUpperCase();
+        if (!code) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Введите промокод.";
+            return;
+        }
+
+        if (state.promos[code]) {
+            state.discount = state.promos[code];
+            saveState();
+            renderPrices();
+            msg.classList.add("msg-ok");
+            msg.textContent = `Промокод ${code} применён! Скидка ${state.discount}%.`;
+        } else {
+            state.discount = 0;
+            saveState();
+            renderPrices();
+            msg.classList.add("msg-err");
+            msg.textContent = "Такого промокода не существует.";
+        }
+    }
+
+    function clearPromo() {
+        state.discount = 0;
+        saveState();
+        document.getElementById("promoInput").value = "";
+        document.getElementById("promoMsg").textContent = "";
+        renderPrices();
+    }
+
+    function renderPrices() {
+        const d = state.discount;
+        ["1m", "3m", "life"].forEach(plan => {
+            const base = BASE_PRICES[plan];
+            const suffix = plan === "life" ? "life" : plan;
+            const oldEl = document.getElementById("old-" + suffix);
+            const curEl = document.getElementById("price-" + suffix);
+
+            if (d > 0) {
+                const discounted = Math.round(base * (1 - d / 100));
+                oldEl.textContent = base + " ₽";
+                curEl.textContent = discounted + " ₽";
+            } else {
+                oldEl.textContent = "";
+                curEl.textContent = base + " ₽";
+            }
+        });
+    }
+
+    /* =========================================================
+       АДМИН-ПАНЕЛЬ
+    ========================================================= */
+    function loginAdmin() {
+        const msg = document.getElementById("adminMsg");
+        const code = document.getElementById("adminCodeInput").value.trim();
+
+        if (code === ADMIN_CODE_RAW) {
+            state.isAdmin = true;
+            saveState();
+            msg.className = "msg msg-ok";
+            msg.textContent = "Доступ администратора разрешён.";
+            document.getElementById("adminCodeInput").value = "";
+            renderTopUser();
+            renderAdminCodes();
+            showSection("admin");
+        } else {
+            msg.className = "msg msg-err";
+            msg.textContent = "Неверный код администратора.";
+        }
+    }
+
+    function generateRandomCode(prefix) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let p1 = "", p2 = "";
+        for (let i = 0; i < 4; i++) p1 += chars[Math.floor(Math.random() * chars.length)];
+        for (let i = 0; i < 4; i++) p2 += chars[Math.floor(Math.random() * chars.length)];
+        return `KV-${prefix}-${p1}-${p2}`;
+    }
+
+    function adminGenerateCode() {
+        if (!state.isAdmin) return;
+        const plan = document.getElementById("genPlan").value;
+        const prefix = plan === "1m" ? "1M" : plan === "3m" ? "3M" : "LIFE";
+        const label = plan === "1m" ? "1 месяц" : plan === "3m" ? "3 месяца" : "Навсегда";
+        const days = plan === "1m" ? 30 : plan === "3m" ? 90 : 99999;
+
+        const raw = generateRandomCode(prefix);
+        const h = hashCode(raw);
+
+        state.generatedCodes[h] = { plan, days, label, raw };
+        saveState();
+        renderAdminCodes();
+
+        alert("Создан новый одноразовый код:\n\n" + raw + "\n\nОн действует один раз.");
+    }
+
+    function adminAddPromo() {
+        if (!state.isAdmin) return;
+        const msg = document.getElementById("adminPromoMsg");
+        msg.className = "msg";
+        const name = document.getElementById("newPromoName").value.trim().toUpperCase();
+        const percent = Number(document.getElementById("newPromoPercent").value);
+
+        if (!name || !percent || percent < 1 || percent > 90) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Введите название и скидку от 1 до 90%.";
+            return;
+        }
+
+        state.promos[name] = percent;
+        saveState();
+        document.getElementById("newPromoName").value = "";
+        document.getElementById("newPromoPercent").value = "";
+        msg.classList.add("msg-ok");
+        msg.textContent = `Промокод ${name} (${percent}%) добавлен.`;
+    }
+
+    function adminGrantToUser() {
+        if (!state.isAdmin) return;
+        const msg = document.getElementById("grantMsg");
+        msg.className = "msg";
+        const nickKey = document.getElementById("grantNickInput").value.trim().toLowerCase();
+        const plan = document.getElementById("grantPlanSelect").value;
+
+        const user = state.users[nickKey];
+        if (!user) {
+            msg.classList.add("msg-err");
+            msg.textContent = "Пользователь с таким ником не найден.";
+            return;
+        }
+
+        if (plan === "life") {
+            user.subscription = { plan: "life", label: "Навсегда", until: "forever" };
+        } else {
+            const days = plan === "1m" ? 30 : 90;
+            const label = plan === "1m" ? "1 месяц" : "3 месяца";
+            user.subscription = { plan, label, until: Date.now() + days * 86400000 };
+        }
+
+        saveState();
+        document.getElementById("grantNickInput").value = "";
+        msg.classList.add("msg-ok");
+        msg.textContent = `Подписка выдана пользователю ${user.nick}.`;
+        renderAccount();
+    }
+
+    function adminResetUsedCodes() {
+        if (!state.isAdmin) return;
+        state.usedCodes = {};
+        saveState();
+        renderAdminCodes();
+        alert("Список использованных кодов сброшен.");
+    }
+
+    function renderAdminCodes() {
+        const list = document.getElementById("adminCodesList");
+        if (!list) return;
+
+        const entries = [];
+        Object.keys(state.generatedCodes).forEach(h => {
+            const info = state.generatedCodes[h];
+            const used = state.usedCodes[h];
+            entries.push(`
+                <div class="code-item">
+                    <span><b>${info.raw}</b> (${info.label})</span>
+                    <span style="color:${used ? '#f87171' : '#22c55e'}">
+                        ${used ? "Использован: " + used.usedBy : "Свободен"}
+                    </span>
+                </div>
+            `);
+        });
+
+        list.innerHTML = entries.length ? entries.join("") : "Пока нет сгенерированных кодов";
+    }
+
+    /* =========================================================
+       ИНИЦИАЛИЗАЦИЯ
+    ========================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+        renderAuth();
+        renderAccount();
+        renderTopUser();
+        renderPrices();
+        renderAdminCodes();
+
+        if (state.discount > 0) {
+            document.getElementById("promoMsg").className = "msg msg-ok";
+            document.getElementById("promoMsg").textContent = `Активна скидка ${state.discount}%`;
+        }
+    });
+</script>
+</body>
+</html>
